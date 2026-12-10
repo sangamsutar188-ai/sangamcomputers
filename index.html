@@ -261,6 +261,17 @@
             opacity: 1;
             transform: translate3d(0, 0, 0) scale(1);
         }
+        /* Mobile fix: paint the rainbow on the moving text itself. Phone browsers can leave
+           clipped text invisible when the gradient sits on the parent of an animated line. */
+        .rainbow-hero-text { background-image: none; animation: neonTextPulse 7s ease-in-out infinite; }
+        .rainbow-hero-text > span {
+            background-image: linear-gradient(110deg, #ff6b6b 0%, #ffa94d 14%, #ffe066 28%, #51cf66 42%, #22d3ee 56%, #6366f1 70%, #d946ef 84%, #ff6b6b 100%);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+        .rainbow-hero-text > .hero-line-1 { animation: proTextClipUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards, gradientFlow 14s ease-in-out infinite; }
+        .rainbow-hero-text > .hero-line-2 { animation: proTextClipUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards, gradientFlow 14s ease-in-out infinite; }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-slate-950 overflow-x-hidden relative">
