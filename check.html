@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sangam Connection Test</title>
+<style>body{font:16px/1.5 sans-serif;max-width:640px;margin:0 auto;padding:16px}p{padding:10px;border-radius:8px;background:#eee;word-break:break-all}.ok{background:#d6f5df}.bad{background:#fde0e0}button{font-size:16px;padding:10px 16px}</style>
+</head><body>
+<h2>Sangam Connection Test</h2>
+<div id="out"></div>
+<button id="test" hidden>Send a test booking</button>
+<script src="sangam-config.js"></script>
+<script>
+const out = document.getElementById('out'), btn = document.getElementById('test');
+const say = (ok, text) => { const p = document.createElement('p'); p.className = ok ? 'ok' : 'bad'; p.textContent = (ok ? 'OK: ' : 'PROBLEM: ') + text; out.appendChild(p); };
+const url = (window.SANGAM_API_URL || '').trim();
+
+async function ask(options) {
+    const res = await fetch(url, options);
+    return res.json();
+}
+
+(async () => {
+    if (window.SANGAM_API_URL === undefined) return say(false, 'sangam-config.js was not found. Put it in the same folder as this page.');
+    if (!url) return say(false, 'sangam-config.js is blank. Paste your /exec URL between the quotes.');
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) return say(false, 'This is not a Web app URL ending in /exec: ' + url);
+    say(true, 'URL found: ' + url);
+    try {
+        const d = await ask();
+        if (!d.ok) throw new Error();
+        say(true, 'Your Google script is answering.');
+        btn.hidden = false;
+    } catch (err) {
+        say(false, 'The script is not answering. In Manage deployments, set "Who has access" to Anyone, and check the URL.');
+    }
+})();
+
+btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const ticketId = 'SGM-' + Math.floor(100000 + Math.random() * 900000);
+    try {
+        const d = await ask({ method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'create', ticket: { ticketId, type: 'Repair Booking', name: 'Test Booking', phone: '0000000000', device: 'Test', issue: 'Connection test', createdAt: new Date().toLocaleString('en-IN') } }) });
+        if (d.ok) say(true, 'Test booking ' + ticketId + ' saved. Press Sync in the admin page to see it.');
+        else say(false, 'The script refused the booking (' + d.error + '). Run setup in your script again.');
+    } catch (err) {
+        say(false, 'The booking could not be sent.');
+    }
+    btn.disabled = false;
+});
+</script>
+</body></html>
