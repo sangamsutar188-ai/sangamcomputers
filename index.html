@@ -272,6 +272,12 @@
         }
         .rainbow-hero-text > .hero-line-1 { animation: proTextClipUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards, gradientFlow 14s ease-in-out infinite; }
         .rainbow-hero-text > .hero-line-2 { animation: proTextClipUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards, gradientFlow 14s ease-in-out infinite; }
+        /* Big Brands slider: text rises in on each change, background slowly zooms */
+        #brand-content-stage.pro-content-visible > * { animation: proFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        #brand-content-stage.pro-content-visible > :nth-child(2) { animation-delay: 0.1s; }
+        #brand-content-stage.pro-content-visible > :nth-child(3) { animation-delay: 0.2s; }
+        .brand-slide.pro-slide-active img { animation: brandZoom 6s ease-out both; }
+        @keyframes brandZoom { from { transform: scale(1); } to { transform: scale(1.14); } }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-slate-950 overflow-x-hidden relative">
@@ -2082,10 +2088,27 @@
 
             let currentBrandIdx = 0;
 
+            // Auto slide every 5 seconds, with a progress line
+            const BRAND_DELAY = 5000;
+            const brandBar = document.createElement('div');
+            let brandTimer = null;
+            const brandSlider = document.getElementById('brand-wallpaper-slider');
+            if (brandSlider) brandSlider.appendChild(brandBar);
+
+            function startBrandAuto() {
+                clearTimeout(brandTimer);
+                brandBar.className = '';
+                brandBar.style.cssText = `position:absolute;left:0;bottom:0;z-index:30;height:3px;width:100%;background:linear-gradient(90deg,#22d3ee,#34d399);--slide-duration:${BRAND_DELAY}ms`;
+                void brandBar.offsetWidth;   // restart the line from zero
+                brandBar.className = 'slide-progress-bar';
+                brandTimer = setTimeout(() => goToBrandSlide(currentBrandIdx + 1), BRAND_DELAY);
+            }
+
             function goToBrandSlide(idx) {
                 if (brandSlides.length === 0) return;
                 currentBrandIdx = ((idx % brandSlides.length) + brandSlides.length) % brandSlides.length;
                 const info = brandData[currentBrandIdx];
+                startBrandAuto();
 
                 brandSlides.forEach((s, i) => {
                     s.classList.toggle('pro-slide-active', i === currentBrandIdx);
@@ -2117,6 +2140,8 @@
                     }, 180);
                 }
             }
+
+            startBrandAuto();
 
             if (brandPrev) brandPrev.addEventListener('click', () => goToBrandSlide(currentBrandIdx - 1));
             if (brandNext) brandNext.addEventListener('click', () => goToBrandSlide(currentBrandIdx + 1));
